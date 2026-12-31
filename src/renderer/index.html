@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>codex-TT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <div id="collapsedView" class="collapsed-view hidden">
+      <button id="expandBtn" class="expand-button" type="button" title="展开 codex-TT" aria-label="展开 codex-TT">
+        <svg class="bolt" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13.4 2.2 4.7 13.1c-.4.5 0 1.3.6 1.3h5.1l-1 7.1c-.1.7.8 1.1 1.2.5l8.7-10.9c.4-.5 0-1.3-.6-1.3h-5.1l1-7.1c.1-.7-.8-1.1-1.2-.5Z" fill="currentColor"/></svg>
+        <span id="collapsedBadge" class="collapsed-badge hidden">0</span>
+      </button>
+    </div>
+
+    <div id="panelView" class="panel">
+      <header class="header">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M13.4 2.2 4.7 13.1c-.4.5 0 1.3.6 1.3h5.1l-1 7.1c-.1.7.8 1.1 1.2.5l8.7-10.9c.4-.5 0-1.3-.6-1.3h-5.1l1-7.1c.1-.7-.8-1.1-1.2-.5Z" fill="currentColor"/></svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">codex-TT</div>
+            <div id="headerSub" class="brand-sub">正在连接 Codex…</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="refreshBtn" class="icon-btn" type="button" title="刷新" aria-label="刷新">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="settingsBtn" class="icon-btn" type="button" title="设置" aria-label="设置">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm7.7 3.8 1.4 1.1-1.3 2.2-1.7-.5c-.4.3-.8.6-1.2.8l-.3 1.8h-2.6l-.3-1.8c-.5-.2-.9-.5-1.2-.8l-1.7.5-1.3-2.2L7 12l-1.4-1.1 1.3-2.2 1.7.5c.4-.3.8-.6 1.2-.8l.3-1.8h2.6l.3 1.8c.5.2.9.5 1.2.8l1.7-.5 1.3 2.2L19.7 12Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="collapseBtn" class="icon-btn" type="button" title="折叠为小按钮" aria-label="折叠为小按钮">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="banner" class="banner hidden"></div>
+
+      <section class="quota-card" aria-label="额度">
+        <div class="quota-head">
+          <span class="section-title">账号额度</span>
+          <span id="quotaStatus" class="quota-status">读取中</span>
+        </div>
+        <div class="quota-row">
+          <div class="quota-label"><span>5 小时</span><span id="primaryPct" class="quota-pct">–</span></div>
+          <div class="bar"><div id="primaryBar" class="bar-fill"></div></div>
+          <div id="primaryReset" class="quota-reset"></div>
+        </div>
+        <div class="quota-row">
+          <div class="quota-label"><span>本周</span><span id="secondaryPct" class="quota-pct">–</span></div>
+          <div class="bar"><div id="secondaryBar" class="bar-fill"></div></div>
+          <div id="secondaryReset" class="quota-reset"></div>
+        </div>
+        <div id="quotaHint" class="quota-hint hidden"></div>
+      </section>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="对话筛选">
+          <button class="tab active" data-filter="limit" role="tab" type="button">额度中断 <span id="limitCount">0</span></button>
+          <button class="tab" data-filter="all" role="tab" type="button">全部对话 <span id="allCount">0</span></button>
+        </div>
+        <button id="clearBtn" class="text-btn" type="button" title="移除所有等待中的续跑任务">清空</button>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="搜索标题或项目…" autocomplete="off" spellcheck="false">
+      </div>
+
+      <main id="threadList" class="thread-list" aria-live="polite"></main>
+
+      <footer class="footer">
+        <div class="footer-status">
+          <span id="footerDot" class="status-dot"></span>
+          <span id="footerStatus" class="footer-text">准备中…</span>
+        </div>
+        <button id="resumeSelectedBtn" class="primary-btn" type="button" disabled>立即续跑</button>
+      </footer>
+
+      <section id="settingsPanel" class="settings hidden" aria-label="设置">
+        <header class="settings-header">
+          <button id="settingsBackBtn" class="icon-btn" type="button" title="返回" aria-label="返回">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="settings-title">设置</div>
+          <span class="settings-spacer"></span>
+        </header>
+        <div class="settings-body">
+          <div class="settings-section">
+            <div class="settings-section-title">续跑</div>
+            <label class="switch-row">
+              <span><strong>自动续跑</strong><small>开启后，已选中的对话会按当前额度立即尝试续跑</small></span>
+              <input id="autoResumeToggle" type="checkbox" class="switch">
+            </label>
+            <label class="switch-row">
+              <span><strong>允许使用 credits</strong><small>普通额度不可用时，也允许消耗 credits</small></span>
+              <input id="allowCreditsToggle" type="checkbox" class="switch">
+            </label>
+            <label class="switch-row">
+              <span><strong>续跑时跳过审批</strong><small>以 never 审批策略运行续跑回合，谨慎开启</small></span>
+              <input id="forceApprovalToggle" type="checkbox" class="switch">
+            </label>
+            <label class="switch-row">
+              <span><strong>Codex 占用时改用原生队列</strong><small>对话被 Codex 桌面版占用时，把续跑消息交给 Codex 自己执行；关闭后只等待占用解除</small></span>
+              <input id="nativeQueueToggle" type="checkbox" class="switch">
+            </label>
+            <div class="number-grid">
+              <label>最多尝试次数<input id="maxAttemptsInput" type="number" min="1" max="50" step="1"></label>
+              <label>同时续跑数<input id="maxConcurrentInput" type="number" min="1" max="8" step="1"></label>
+            </div>
+            <label class="field-label">续跑指令
+              <textarea id="promptTextarea" rows="4" spellcheck="false"></textarea>
+            </label>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">窗口</div>
+            <label class="switch-row">
+              <span><strong>仅 Codex 前台时显示</strong><small>切换到其他应用时自动隐藏面板</small></span>
+              <input id="followForegroundToggle" type="checkbox" class="switch">
+            </label>
+            <div class="select-grid">
+              <label>贴边位置
+                <select id="dockSideSelect">
+                  <option value="right">右侧</option>
+                  <option value="left">左侧</option>
+                </select>
+              </label>
+              <label>面板位置
+                <select id="placementSelect">
+                  <option value="auto">自动（优先窗口外）</option>
+                  <option value="inside">窗口内</option>
+                </select>
+              </label>
+            </div>
+            <label class="switch-row">
+              <span><strong>阻止系统休眠</strong><small>有续跑任务运行时保持系统唤醒</small></span>
+              <input id="preventSleepToggle" type="checkbox" class="switch">
+            </label>
+            <label class="switch-row">
+              <span><strong>开机自启</strong><small>登录 Windows 后自动启动本工具</small></span>
+              <input id="autoStartToggle" type="checkbox" class="switch">
+            </label>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Codex</div>
+            <label class="field-label">codex.exe 路径
+              <div class="path-row">
+                <input id="codexPathInput" type="text" placeholder="自动检测" spellcheck="false">
+                <button id="applyPathBtn" class="small-btn" type="button">应用</button>
+              </div>
+            </label>
+            <div class="settings-note">通常无需填写。Codex 更新后会按安装目录自动重新查找。</div>
+            <div class="select-grid">
+              <label>网络访问
+                <select id="networkModeSelect">
+                  <option value="auto">自动</option>
+                  <option value="system">跟随系统代理</option>
+                  <option value="direct">直连</option>
+                </select>
+              </label>
+            </div>
+            <div class="settings-note">自动模式会先使用系统代理，失败时再尝试直连。只影响本工具的 codex.exe 进程。</div>
+            <div class="diag-grid">
+              <div><span>状态</span><b id="diagStatus">–</b></div>
+              <div><span>版本</span><b id="diagBinary">–</b></div>
+              <div><span>协议</span><b id="diagProtocol">–</b></div>
+              <div><span>窗口</span><b id="diagWindow">–</b></div>
+              <div><span>扫描</span><b id="diagScan">–</b></div>
+            </div>
+            <div class="button-row">
+              <button id="diagnoseBtn" class="small-btn" type="button">重新检测</button>
+              <button id="openLogsBtn" class="small-btn" type="button">打开日志目录</button>
+              <button id="quitBtn" class="small-btn danger" type="button">退出程序</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

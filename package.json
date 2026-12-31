@@ -1,0 +1,22 @@
+{
+  "name": "codex-tt",
+  "productName": "codex-TT",
+  "version": "1.0.3",
+  "private": true,
+  "description": "Windows tray assistant that resumes Codex Desktop threads after quota resets. 额度恢复后自动续跑 Codex 对话的 Windows 桌面工具。",
+  "main": "src/main/main.js",
+  "author": "NikiYaooo",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "show": "electron . --show",
+    "dev": "electron . --dev",
+    "dev:show": "electron . --dev --show",
+    "test": "node --test",
+    "postinstall": "node scripts/install-electron.js",
+    "pack": "node scripts/package.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.3"
+  }
+}
