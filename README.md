@@ -10,6 +10,28 @@
 
 > 这是第三方工具，与 OpenAI / Codex 没有隶属关系。它不会绕过额度限制，也不会修改 Codex 的安装文件、客户端代码或数据库。
 
+## 界面预览
+
+> 以下截图使用脱敏的演示数据，对话标题、项目名称和额度数值均为示例，不代表真实账号内容。
+
+### 主面板
+
+![codex-TT 主面板](docs/screenshots/main-panel.png)
+
+面板显示当前额度、主对话列表和“立即续跑”按钮。示例中展示了“Codex 占用中 / Codex 队列中 / Codex 续跑中”三种状态。
+
+### 设置页
+
+![codex-TT 设置页（上半部分）](docs/screenshots/settings.png)
+
+![codex-TT 设置页（下半部分）](docs/screenshots/settings-codex.png)
+
+### 折叠按钮
+
+![codex-TT 折叠按钮](docs/screenshots/collapsed.png)
+
+折叠后是一个带任务数量角标的 48×48 小按钮，点击即可展开。
+
 ## 下载与运行（无需安装环境）
 
 1. 打开 [GitHub Releases](https://github.com/NikiYaooo/codex-TT/releases/latest)。

@@ -10,6 +10,28 @@
 
 > This is an independent third-party project and is not affiliated with OpenAI or Codex. It does not bypass usage limits, modify Codex installation files, or edit Codex client code or databases.
 
+## Screenshots
+
+> These screenshots use sanitized demo data. Conversation titles, project names, and quota values are examples, not real account content. The application UI is currently in Chinese; English labels are provided throughout this guide.
+
+### Main panel
+
+![codex-TT main panel](docs/screenshots/main-panel.png)
+
+The panel shows the current quota, the list of main conversations, and the “Resume now” button. The example includes the “occupied by Codex”, “in Codex queue”, and “running in Codex” states.
+
+### Settings
+
+![codex-TT settings, upper part](docs/screenshots/settings.png)
+
+![codex-TT settings, lower part](docs/screenshots/settings-codex.png)
+
+### Collapsed button
+
+![codex-TT collapsed button](docs/screenshots/collapsed.png)
+
+When collapsed, the panel becomes a 48×48 button with a task-count badge. Click it to expand again.
+
 ## Download and run (no development setup required)
 
 1. Open [GitHub Releases](https://github.com/NikiYaooo/codex-TT/releases/latest).
