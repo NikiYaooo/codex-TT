@@ -11,6 +11,33 @@ function isSubagentThread(thread) {
   return false;
 }
 
+/**
+ * The Codex app-server can return the same thread ID more than once with
+ * different snapshots (observed with thread/list). Keep one record per ID,
+ * preferring the newest snapshot and then the active status on a timestamp tie.
+ */
+function dedupeThreadsById(threads) {
+  const byId = new Map();
+  for (const thread of threads || []) {
+    if (!thread || !thread.id) continue;
+    const current = byId.get(thread.id);
+    if (!current) {
+      byId.set(thread.id, thread);
+      continue;
+    }
+    const threadUpdatedAt = Number(thread.updatedAt) || 0;
+    const currentUpdatedAt = Number(current.updatedAt) || 0;
+    if (threadUpdatedAt > currentUpdatedAt) {
+      byId.set(thread.id, thread);
+    } else if (threadUpdatedAt === currentUpdatedAt) {
+      const threadActive = Boolean(thread.status && thread.status.type === 'active');
+      const currentActive = Boolean(current.status && current.status.type === 'active');
+      if (threadActive && !currentActive) byId.set(thread.id, thread);
+    }
+  }
+  return [...byId.values()];
+}
+
 function activeFlags(thread) {
   const status = thread && thread.status;
   if (!status || typeof status !== 'object') return [];
@@ -105,6 +132,7 @@ function latestTurnFromThread(thread) {
 
 module.exports = {
   activeFlags,
+  dedupeThreadsById,
   deriveThreadState,
   isSubagentThread,
   latestTurnFromThread,

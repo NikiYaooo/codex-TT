@@ -18,7 +18,7 @@ class CodexRpcSession extends EventEmitter {
       cwd,
       env,
       logger,
-      appVersion = '1.0.3',
+      appVersion = '1.0.4',
       clientName = 'codex-tt',
       optOutNotificationMethods = null,
     } = options;

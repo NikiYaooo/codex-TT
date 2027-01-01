@@ -3,7 +3,7 @@
 **English** | [简体中文](README.md)
 
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/NikiYaooo/codex-TT/releases)
-[![Version](https://img.shields.io/badge/version-v1.0.3-blue)](https://github.com/NikiYaooo/codex-TT/releases/tag/v1.0.3)
+[![Version](https://img.shields.io/badge/version-v1.0.4-blue)](https://github.com/NikiYaooo/codex-TT/releases/tag/v1.0.4)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **codex-TT** is a small Windows companion that docks beside the Codex desktop app. It reads your account quota and main conversations, then sends a continuation message back to a selected conversation after the quota resets. If the Codex desktop app currently holds the thread's writer lock, codex-TT can hand the message to Codex's native queue and let the Codex client run it.
@@ -35,7 +35,7 @@ When collapsed, the panel becomes a 48×48 button with a task-count badge. Click
 ## Download and run (no development setup required)
 
 1. Open [GitHub Releases](https://github.com/NikiYaooo/codex-TT/releases/latest).
-2. Download **`codex-TT-v1.0.3-win32-x64.zip`**.
+2. Download **`codex-TT-v1.0.4-win32-x64.zip`**.
 3. Extract the whole archive to any folder. Do not run it from inside a compressed-folder preview.
 4. Open and sign in to the Codex desktop app, then double-click **`codex-TT.exe`** in the extracted folder.
 
@@ -133,6 +133,7 @@ Queue reads and deletions use `thread/queue/list` and `thread/queue/delete`; sub
 - `codex.exe` is discovered from the Codex installation directory at every launch. No version number or hashed directory is hard-coded.
 - Protocol capabilities are detected from the installed Codex's `codex app-server generate-json-schema`; missing methods appear in Diagnostics.
 - If `thread/turns/list` is unavailable, the adapter falls back to `thread/read`.
+- `thread/list` occasionally returns multiple snapshots for one thread ID. codex-TT deduplicates by ID and keeps the newest record.
 - Protocol code is isolated under `src/main/codex/`. The app does not inspect or simulate the Codex window DOM.
 
 These interfaces are still experimental. If a future Codex version changes method names or queue behavior, codex-TT enters an explicit error state instead of silently resending messages.
@@ -181,7 +182,7 @@ pnpm start                 # start
 pnpm show                  # force the panel to show
 pnpm dev                   # enable DevTools
 pnpm dev:show              # enable DevTools and force-show
-pnpm test                  # 25 unit tests
+pnpm test                  # 28 unit tests
 ```
 
 If launching from a terminal that injects Electron environment variables produces an `app.setAppUserModelId` error, clear it first:
@@ -204,6 +205,12 @@ scripts/           Icons, packaging, and development CDP helper
 ```
 
 ## Release notes
+
+### v1.0.4
+
+- Fixed duplicate conversations in the quota-interruption list caused by Codex `thread/list` occasionally returning multiple snapshots for the same thread ID.
+- Thread rows are deduplicated by ID, keeping the newest snapshot; an active record wins when timestamps are equal.
+- The release archive now includes the interface screenshots so the offline README displays them too.
 
 ### v1.0.3
 

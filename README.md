@@ -3,7 +3,7 @@
 [English](README.en.md) | **简体中文**
 
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/NikiYaooo/codex-TT/releases)
-[![Version](https://img.shields.io/badge/version-v1.0.3-blue)](https://github.com/NikiYaooo/codex-TT/releases/tag/v1.0.3)
+[![Version](https://img.shields.io/badge/version-v1.0.4-blue)](https://github.com/NikiYaooo/codex-TT/releases/tag/v1.0.4)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **codex-TT** 是一个常驻在 Codex 桌面版窗口边缘的 Windows 小工具。它读取当前账号的额度和主对话，在额度恢复后把续跑指令发回原来的对话；当 Codex 桌面版正持有某个对话的写入锁时，默认改用 Codex 原生队列，让 Codex 客户端自己接手。
@@ -35,7 +35,7 @@
 ## 下载与运行（无需安装环境）
 
 1. 打开 [GitHub Releases](https://github.com/NikiYaooo/codex-TT/releases/latest)。
-2. 下载 **`codex-TT-v1.0.3-win32-x64.zip`**。
+2. 下载 **`codex-TT-v1.0.4-win32-x64.zip`**。
 3. 把整个压缩包解压到任意目录，不要在压缩包预览窗口里直接运行。
 4. 打开并登录 Codex 桌面版，然后双击解压目录中的 **`codex-TT.exe`**。
 
@@ -133,6 +133,7 @@ thread/resume 失败（active writer）
 - `codex.exe` 每次启动时从 Codex 安装目录动态发现，不写死版本号或哈希目录。
 - 通过当前安装包的 `codex app-server generate-json-schema` 探测协议能力，接口缺失会显示在诊断信息中。
 - `thread/turns/list` 不可用时会回退到 `thread/read`。
+- `thread/list` 偶尔会为同一个线程 ID 返回多条快照；工具按 ID 去重，只保留最新记录。
 - 协议适配集中在 `src/main/codex/`；不读取或模拟 Codex 窗口 DOM。
 
 协议仍属于 Codex 的实验性接口。未来版本若改变方法名或队列行为，工具会进入明确的错误状态，而不是静默重发。
@@ -181,7 +182,7 @@ pnpm start                 # 启动
 pnpm show                  # 强制显示面板
 pnpm dev                   # 允许 DevTools
 pnpm dev:show              # 允许 DevTools 并强制显示
-pnpm test                  # 25 个单元测试
+pnpm test                  # 28 个单元测试
 ```
 
 如果从自带 Electron 环境变量的终端启动时出现 `app.setAppUserModelId` 相关错误，先执行：
@@ -204,6 +205,12 @@ scripts/           图标、打包、开发期 CDP 调试脚本
 ```
 
 ## 版本记录
+
+### v1.0.4
+
+- 修复 Codex `thread/list` 偶尔为同一个对话返回多条快照，导致“额度中断”列表出现重复对话的问题。
+- 对话列表按线程 ID 去重，只保留更新时间最新的一条；时间相同时优先活动状态。
+- 发行压缩包现在包含界面截图，离线说明书也能直接查看。
 
 ### v1.0.3
 

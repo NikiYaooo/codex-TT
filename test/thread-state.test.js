@@ -3,7 +3,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { deriveThreadState, isSubagentThread, threadTitle } = require('../src/shared/thread-state');
+const {
+  dedupeThreadsById,
+  deriveThreadState,
+  isSubagentThread,
+  threadTitle,
+} = require('../src/shared/thread-state');
 
 function thread(overrides = {}) {
   return {
@@ -69,4 +74,26 @@ test('thread titles fall back to the preview first line', () => {
   assert.equal(threadTitle({ name: '  title  ', preview: 'x' }), 'title');
   assert.equal(threadTitle({ name: null, preview: 'first line\nsecond line' }), 'first line');
   assert.equal(threadTitle({}), '(未命名对话)');
+});
+
+test('duplicate thread snapshots are reduced to the newest record per ID', () => {
+  const rows = [
+    thread({ id: 'thread-1', name: '旧快照', updatedAt: 100 }),
+    thread({ id: 'thread-1', name: '最新快照', updatedAt: 200 }),
+    thread({ id: 'thread-2', name: '另一个对话', updatedAt: 150 }),
+    thread({ id: 'thread-1', name: '更旧的快照', updatedAt: 50 }),
+  ];
+  const unique = dedupeThreadsById(rows);
+  assert.deepEqual(unique.map((item) => item.id), ['thread-1', 'thread-2']);
+  assert.equal(unique.find((item) => item.id === 'thread-1').name, '最新快照');
+});
+
+test('duplicate thread snapshots prefer the active record on a timestamp tie', () => {
+  const rows = [
+    thread({ id: 'thread-1', name: '未加载', updatedAt: 200, status: { type: 'notLoaded' } }),
+    thread({ id: 'thread-1', name: '运行中', updatedAt: 200, status: { type: 'active', activeFlags: [] } }),
+  ];
+  const unique = dedupeThreadsById(rows);
+  assert.equal(unique.length, 1);
+  assert.equal(unique[0].status.type, 'active');
 });

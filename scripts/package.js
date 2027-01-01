@@ -45,6 +45,12 @@ for (const name of ['README.md', 'README.en.md', 'LICENSE']) {
   const source = path.join(root, name);
   if (fs.existsSync(source)) fs.copyFileSync(source, path.join(outDir, name));
 }
+for (const dir of [appDir, outDir]) {
+  const docs = path.join(root, 'docs');
+  if (fs.existsSync(docs)) {
+    fs.cpSync(docs, path.join(dir, 'docs'), { recursive: true });
+  }
+}
 
 const originalPackage = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const packagedPackage = {

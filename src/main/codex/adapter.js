@@ -8,6 +8,7 @@ const { normalizeQuota, isUsageLimitError, errorInfo } = require('../../shared/r
 const { isActiveWriterError } = require('../../shared/codex-errors');
 const { runCommand } = require('../process-utils');
 const {
+  dedupeThreadsById,
   deriveThreadState,
   isSubagentThread,
   latestTurnFromThread,
@@ -45,7 +46,7 @@ function errorMessage(error) {
 }
 
 class CodexAdapter {
-  constructor({ locator, logger, appVersion = '1.0.3', getSettings }) {
+  constructor({ locator, logger, appVersion = '1.0.4', getSettings }) {
     this.locator = locator;
     this.logger = logger;
     this.appVersion = appVersion;
@@ -286,7 +287,9 @@ class CodexAdapter {
 
       const list = await this._listThreads(session, limit);
       const allThreads = Array.isArray(list.data) ? list.data : [];
-      const mainThreads = allThreads.filter((thread) => !isSubagentThread(thread));
+      const mainThreads = dedupeThreadsById(
+        allThreads.filter((thread) => !isSubagentThread(thread)),
+      );
       const byId = new Map(mainThreads.map((thread) => [thread.id, thread]));
 
       for (const threadId of extraThreadIds) {
@@ -303,8 +306,9 @@ class CodexAdapter {
         return this._view(thread, latestTurn, goal);
       });
 
-      const threads = views
-        .filter((view) => view && !view.__error)
+      const threads = dedupeThreadsById(
+        views.filter((view) => view && !view.__error),
+      )
         .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
       if (queueThreadIds.length > 0) {

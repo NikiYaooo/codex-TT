@@ -207,3 +207,18 @@ test('completed threads cannot be armed', async () => {
   assert.match(result.error, /已完成/);
   await supervisor.shutdown();
 });
+
+test('duplicate thread rows are shown only once in the panel state', async () => {
+  const harness = makeHarness();
+  const { supervisor, scan } = harness;
+  scan.threads = [view({ title: '较旧标题', updatedAt: 100 }), view({ title: '最新标题', updatedAt: 200 })];
+  try {
+    await supervisor.start();
+    const state = supervisor.getViewState();
+    const rows = state.threads.filter((item) => item.id === 'thread-1');
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].title, '最新标题');
+  } finally {
+    await supervisor.shutdown();
+  }
+});

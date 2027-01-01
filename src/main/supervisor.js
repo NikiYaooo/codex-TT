@@ -2,6 +2,7 @@
 
 const { quotaGate, errorInfo } = require('../shared/rate-limits');
 const { isActiveWriterError } = require('../shared/codex-errors');
+const { dedupeThreadsById } = require('../shared/thread-state');
 
 function shortText(value, max = 120) {
   if (typeof value !== 'string') return '';
@@ -1075,7 +1076,7 @@ class Supervisor {
     const gate = this.gate;
     const threads = [];
     const seen = new Set();
-    for (const view of (this.scan && this.scan.threads) || []) {
+    for (const view of dedupeThreadsById((this.scan && this.scan.threads) || [])) {
       seen.add(view.id);
       const projected = this._projectThread(view);
       const arm = arms[view.id];
